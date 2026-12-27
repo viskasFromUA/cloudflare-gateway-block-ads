@@ -31,8 +31,9 @@ jobs:
           to: ${{ secrets.TELEGRAM_TO }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
           message: |
-            🚨
-            Все поломалось!
-            О нет!
-            Cloudflare AdBlock не работает!
-            Скрипт не смог обновить списки!
+            🚨 Cloudflare AdBlock: збій оновлення!
+
+            Репозиторій: ${{ github.repository }}
+            Гілка: ${{ github.ref_name }}
+            Час події (UTC): ${{ github.event.head_commit.timestamp || github.event.repository.updated_at }}
+            Лог запуску: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
