@@ -41,8 +41,7 @@ curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "https://adguardteam.github
     grep -vE '[.-]$' | \
     grep -vE '\.\.' | \
     grep -vE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | \
-    sort -u > adguard_domains.txt || silent_error "Failed to download the domains list"
-
+    sort -u | head -n 100000 > adguard_domains.txt || silent_error "Failed to download the domains list"
 echo "Clean domains remaining: $(wc -l < adguard_domains.txt)"
 
 # Ensure the file is not empty
@@ -61,13 +60,11 @@ total_lines=$(wc -l < adguard_domains.txt)
 total_lists=$((total_lines / MAX_LIST_SIZE))
 [[ $((total_lines % MAX_LIST_SIZE)) -ne 0 ]] && total_lists=$((total_lists + 1))
 
-# Get current lists from Cloudflare (Forcing per_page=1000 to bypass pagination limits)
-current_lists=$(curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors -X GET "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/gateway/lists?per_page=1000" \
+current_lists=$(curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors -X GET "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/gateway/lists" \
     -H "Authorization: Bearer ${API_TOKEN}" \
     -H "Content-Type: application/json") || error "Failed to get current lists from Cloudflare"
     
-# Get current policies from Cloudflare (Forcing per_page=1000)
-current_policies=$(curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors -X GET "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/gateway/rules?per_page=1000" \
+current_policies=$(curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors -X GET "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/gateway/rules" \
     -H "Authorization: Bearer ${API_TOKEN}" \
     -H "Content-Type: application/json") || error "Failed to get current policies from Cloudflare"
 
